@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>Carousel</title>
+<!-- Página leve que desenha um carrossel numa janela escondida, para os comandos do Claude (ver paint() em carrosseis-servidor.js). -->
+<script src="carrosseis-desenho.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const C = window.Carrossel, job = new URLSearchParams(location.search).get("job"), at = "/api/lujan/carrosseis/folha", json = { "Content-Type": "application/json" };
+  const end = (o) => fetch(`${at}/fim?job=${job}`, { method: "POST", headers: json, body: JSON.stringify(o) });
+  try {
+    const o = await (await fetch(`${at}?job=${job}`)).json(), doc = o.doc, pics = new Map(), pen = document.createElement("canvas").getContext("2d");
+    if (C.settle(pen, doc, o.styles)) await fetch("/api/lujan/carrosseis/doc", { method: "POST", headers: json, body: JSON.stringify({ id: doc.id, base: doc.rev, doc, touched: ["doc", ...doc.slides.map((s) => s.id)], from: "folha" }) });
+    const open = async (n) => { const need = new Set(doc.slides.slice(Math.max(0, n - 3), n + 1).flatMap((s, k, l) => s.items.filter((x) => x.src && (k === l.length - 1 || x.flow)).map((x) => x.src))); for (const [src, b] of pics) if (!need.has(src)) { b?.close(); pics.delete(src); } for (const src of need) if (!pics.has(src)) { const r = await fetch(src); pics.set(src, r.ok ? await createImageBitmap(await r.blob()) : null); } };
+    const pic = (src) => pics.get(src) || null, send = async (c, n, type) => { const blob = await new Promise((ok) => c.toBlob(ok, type === "png" ? "image/png" : "image/jpeg", .95)), r = await fetch(`${at}/foto?job=${job}&n=${n}`, { method: "POST", body: blob }); if (!r.ok) throw new Error("A slide didn't arrive"); };
+    const want = o.slides?.length ? o.slides : doc.slides.map((_, i) => i + 1), problems = [], cols = Math.min(5, want.length), tw = 340, th = Math.round(tw * doc.h / doc.w), sheet = document.createElement("canvas"), sx = sheet.getContext("2d");
+    if (o.sheet) { sheet.width = cols * (tw + 12) + 12; sheet.height = Math.ceil(want.length / cols) * (th + 12) + 12; sx.fillStyle = "#3a3a3a"; sx.fillRect(0, 0, sheet.width, sheet.height); }
+    const c = document.createElement("canvas"), k = o.width / doc.w; c.width = o.width; c.height = Math.round(doc.h * k); const x = c.getContext("2d");
+    for (const [i, n] of want.entries()) {
+      if (!doc.slides[n - 1]) continue; await open(n - 1); problems.push(...C.check(x, doc, n - 1, { pic })); C.draw(x, doc, n - 1, { pic, k, screen: o.sheet && !o.files });
+      if (o.files) await send(c, n, o.type); if (o.sheet) { sx.imageSmoothingQuality = "high"; sx.drawImage(c, 12 + (i % cols) * (tw + 12), 12 + Math.floor(i / cols) * (th + 12), tw, th); }
+    }
+    if (o.sheet) await send(sheet, "folha", "jpg"); await end({ problems, slides: doc.slides.map((s) => ({ look: C.lookOf(doc, doc.slides.indexOf(s), C.styleOf(doc)), auto: !!s.auto })) });
+  } catch (e) { await end({ error: String(e?.stack || e).slice(0, 600) }); }
+})();
+</script>

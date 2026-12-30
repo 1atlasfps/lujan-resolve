@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+__pycache__/
+lujan/app/media/
+lujan/app/exports/
+lujan/app/analysis/
+lujan/app/project.json
+lujan/origem/
