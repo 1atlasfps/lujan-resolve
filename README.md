@@ -28,7 +28,7 @@ To build the Mac app, put [Electron](https://github.com/electron/electron/releas
 
 ## Credits and licence
 
-The editor is built on [FableCut](https://github.com/ronak-create/FableCut) 1.25.0 by ronak-create, under the MIT licence in [LICENSE-FableCut](LICENSE-FableCut). Changes inside its files are marked `LUJAN`. The bundled fonts are under the SIL Open Font License; see [the font list](lujan/app/library/fonts/LICENSES.md).
+The editor is built on [FableCut](https://github.com/ronak-create/FableCut) 1.25.0 by ronak-create, under the MIT licence in [third-party/FableCut-MIT.txt](third-party/FableCut-MIT.txt). Changes inside its files are marked `LUJAN`. The bundled fonts are under the SIL Open Font License; see [the font list](lujan/app/library/fonts/LICENSES.md).
 
 Everything else, including the LUJAN name and logo, is © 2026 LUJAN. All rights reserved.
 
